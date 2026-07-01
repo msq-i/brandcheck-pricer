@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrandCheck Pricing Calculator</title>
+    <style>
+        /* Import Inter font to match logo's geometric style */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            /* Brand Colors based on Logo */
+            --primary-gradient: linear-gradient(135deg, #8B5CF6 0%, #D946EF 100%);
+            --primary-solid: #9333ea;
+            --primary-light: #8B5CF6;
+            --surface-color: #ffffff;
+            --bg-color: #f3f4f6;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--surface-color);
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        /* Updated Header - White background to showcase logo */
+        .header {
+            background: white;
+            padding: 40px 40px 30px 40px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-logo {
+            height: 60px;
+            width: auto;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            color: var(--text-light);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .two-column-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .panel {
+            background: #f9fafb;
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            transition: border-color 0.2s ease;
+        }
+
+        .panel:hover {
+            border-color: #d1d5db;
+        }
+
+        .panel-title {
+            font-size: 1.25em;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .panel-number {
+            background: var(--primary-gradient);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);
+        }
+
+        .pricing-display {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 16px rgba(139, 92, 246, 0.2);
+        }
+
+        .pricing-display h3 {
+            font-size: 0.75em;
+            opacity: 0.9;
+            margin-bottom: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pricing-display .price {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 2px;
+            line-height: 1.1;
+        }
+
+        .pricing-display .cpm,
+        .addons-display .cpm {
+            font-size: 0.85em;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .pricing-display .cpm,
+        .addons-display .cpm {
+            margin-bottom: 2px;
+        }
+
+        .addons-display {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 16px rgba(139, 92, 246, 0.2);
+        }
+
+        .addons-display h3 {
+            font-size: 0.75em;
+            opacity: 0.9;
+            margin-bottom: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .addons-display .price {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 2px;
+            line-height: 1.1;
+        }
+
+        .extras-breakdown-mini {
+            margin-top: 8px;
+            font-size: 0.8em;
+            opacity: 0.85;
+        }
+
+        .extras-breakdown-mini .extra-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .extras-breakdown-mini .extra-item-value {
+            color: white;
+            font-weight: 600;
+        }
+
+        .package-details {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 1px solid #f3f4f6;
+        }
+
+        .package-details h4 {
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            font-size: 1em;
+        }
+
+        .package-details ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .package-details li {
+            color: var(--text-light);
+            padding: 6px 0;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+        }
+
+        .package-details li:before {
+            content: "✓";
+            color: var(--success-color);
+            font-weight: bold;
+            margin-right: 10px;
+            background: rgba(16, 185, 129, 0.1);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+        }
+
+        .calculator-section {
+            margin-bottom: 30px;
+        }
+
+        .calculator-section h4 {
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary-light);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.2s;
+            font-family: inherit;
+            background: white;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            background: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: border-color 0.2s;
+        }
+
+        .checkbox-group:hover {
+            border-color: #d1d5db;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: var(--primary-solid);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .info-text {
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-top: 6px;
+        }
+
+        .results {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+
+        .results h2 {
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 1.1em;
+        }
+
+        .price-row:last-child {
+            border-bottom: none;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--primary-solid);
+            padding-top: 20px;
+            margin-top: 10px;
+            border-top: 2px dashed var(--border-color);
+        }
+
+        .price-label {
+            color: var(--text-light);
+        }
+
+        .price-value {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .discount-badge {
+            display: inline-block;
+            background: var(--success-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.65em;
+            margin-left: 8px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .extras-breakdown {
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        .extra-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .extra-item-label {
+            font-style: italic;
+        }
+
+        .extra-item-value {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        @media (max-width: 900px) {
+            .two-column-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .pricing-display .price {
+                font-size: 2.5em;
+            }
+
+            body {
+                padding: 20px 15px;
+            }
+
+            .brand-logo {
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="./brandcheckLogo.png" alt="BrandCheck Logo" class="brand-logo">
+            <h1>Pricing Calculator</h1>
+            <p>Choose your impression package and optional add-ons</p>
+        </div>
+
+        <div class="content">
+            <div class="two-column-layout">
+                <!-- LEFT PANEL: Your Package Price -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-number">1</span>
+                        Your Package Price
+                    </h2>
+
+                    <div class="pricing-display">
+                        <h3>Total Package Price</h3>
+                        <div class="price" id="packagePrice">£0</div>
+                        <div class="cpm" id="packageCpm">£0.00 CPM</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="campaigns">Select Your Package</label>
+                        <select id="campaigns" onchange="calculatePrice()">
+                        </select>
+                    </div>
+
+                    <div class="package-details">
+                        <h4>Your package includes:</h4>
+                        <ul>
+                            <li id="packageImpressions">Up to 5 million impressions</li>
+                            <li>30 ads</li>
+                            <li>2 platforms/channels</li>
+                            <li>Up to 3 months monitoring</li>
+                            <li>1 Assessment point</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL: Optional Add-ons -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-number">2</span>
+                        Optional Add-ons
+                    </h2>
+
+                    <div class="addons-display">
+                        <h3>Add-ons Total</h3>
+                        <div class="price" id="campaignTotal">£0</div>
+                        <div id="extrasBreakdown" class="extras-breakdown-mini"></div>
+                    </div>
+
+                    <p class="info-text" style="margin-bottom: 20px;">Optional extras on top of your package price. Add what you need and the total updates below.</p>
+
+                    <div class="calculator-section">
+                        <h4>Additional Requirements</h4>
+                        <div class="grid">
+                            <div class="input-group">
+                                <label for="extraAds">Extra Ads</label>
+                                <input type="number" id="extraAds" min="0" value="0" onchange="calculatePrice()">
+                                <p class="info-text">£100 per ad</p>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="extraPlatforms">Extra Platforms</label>
+                                <input type="number" id="extraPlatforms" min="0" value="0" onchange="calculatePrice()">
+                                <p class="info-text">£500 per platform</p>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="extraMonths">Extra Months</label>
+                                <input type="number" id="extraMonths" min="0" value="0" onchange="calculatePrice()">
+                                <p class="info-text">£1,753 per month</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="calculator-section">
+                        <h4>Premium Services</h4>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="midFlight" onchange="calculatePrice()">
+                            <label for="midFlight">Mid-Flight Review (£500)</label>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="blsOptimise" onchange="calculatePrice()">
+                            <label for="blsOptimise">BLS Optimise (£1,500)</label>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="pcaImpact" onchange="calculatePrice()">
+                            <label for="pcaImpact">PCA Impact (£3,000)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_PRICE = 5900;
+        const IMPRESSIONS_PER_CAMPAIGN = 5_000_000;
+        const EXTRA_AD_COST = 100;
+        const EXTRA_PLATFORM_COST = 500;
+        const EXTRA_MONTH_COST = 1753;
+        const MID_FLIGHT_COST = 500;
+        const BLS_OPTIMISE_COST = 1500;
+        const PCA_IMPACT_COST = 3000;
+
+        function getDiscount(campaigns) {
+            if (campaigns >= 10) return 0.16;
+            if (campaigns >= 5) return 0.05;
+            return 0;
+        }
+
+        function formatImpressionsLabel(campaigns) {
+            return `${campaigns * 5} million impressions`;
+        }
+
+        function populateCampaignOptions() {
+            const select = document.getElementById('campaigns');
+            select.innerHTML = '';
+
+            for (let campaigns = 1; campaigns <= 25; campaigns++) {
+                const option = document.createElement('option');
+                option.value = campaigns;
+                const discount = getDiscount(campaigns);
+                const discountText = discount > 0 ? ` (${discount * 100}% discount)` : '';
+                option.textContent = `${formatImpressionsLabel(campaigns)}${discountText}`;
+                select.appendChild(option);
+            }
+        }
+
+        function formatPrice(value) {
+            return value.toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function calculateCpm(cost, impressions) {
+            return ((cost / impressions) * 1000).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function calculatePrice() {
+            const campaigns = parseInt(document.getElementById('campaigns').value);
+            const extraAds = parseInt(document.getElementById('extraAds').value) || 0;
+            const extraPlatforms = parseInt(document.getElementById('extraPlatforms').value) || 0;
+            const extraMonths = parseInt(document.getElementById('extraMonths').value) || 0;
+            const midFlight = document.getElementById('midFlight').checked;
+            const blsOptimise = document.getElementById('blsOptimise').checked;
+            const pcaImpact = document.getElementById('pcaImpact').checked;
+
+            // Calculate base package price with discount
+            const discount = getDiscount(campaigns);
+            const pricePerCampaign = BASE_PRICE * (1 - discount);
+            const packagePrice = pricePerCampaign * campaigns;
+
+            // Update package price display
+            const discountBadge = discount > 0 ? ` <span class="discount-badge">-${(discount * 100)}%</span>` : '';
+            document.getElementById('packagePrice').innerHTML = `£${formatPrice(packagePrice)}${discountBadge}`;
+            const totalImpressions = campaigns * IMPRESSIONS_PER_CAMPAIGN;
+            const totalImpressionsLabel = formatImpressionsLabel(campaigns);
+            document.getElementById('packageCpm').textContent = `£${calculateCpm(packagePrice, totalImpressions)} CPM at ${totalImpressionsLabel}`;
+            document.getElementById('packageImpressions').textContent = `Up to ${totalImpressionsLabel}`;
+
+            // Calculate per-campaign extras and build breakdown
+            let campaignExtrasCost = 0;
+            let extrasBreakdown = [];
+
+            if (extraAds > 0) {
+                const cost = extraAds * EXTRA_AD_COST;
+                campaignExtrasCost += cost;
+                extrasBreakdown.push({label: `Extra Ads (${extraAds} × £${EXTRA_AD_COST})`, value: cost});
+            }
+            if (extraPlatforms > 0) {
+                const cost = extraPlatforms * EXTRA_PLATFORM_COST;
+                campaignExtrasCost += cost;
+                extrasBreakdown.push({label: `Extra Platforms (${extraPlatforms} × £${EXTRA_PLATFORM_COST})`, value: cost});
+            }
+            if (extraMonths > 0) {
+                const cost = extraMonths * EXTRA_MONTH_COST;
+                campaignExtrasCost += cost;
+                extrasBreakdown.push({label: `Extra Months (${extraMonths} × £${EXTRA_MONTH_COST})`, value: cost});
+            }
+            if (midFlight) {
+                campaignExtrasCost += MID_FLIGHT_COST;
+                extrasBreakdown.push({label: 'Mid-Flight Review', value: MID_FLIGHT_COST});
+            }
+            if (blsOptimise) {
+                campaignExtrasCost += BLS_OPTIMISE_COST;
+                extrasBreakdown.push({label: 'BLS Optimise', value: BLS_OPTIMISE_COST});
+            }
+            if (pcaImpact) {
+                campaignExtrasCost += PCA_IMPACT_COST;
+                extrasBreakdown.push({label: 'PCA Impact', value: PCA_IMPACT_COST});
+            }
+
+            // The second panel shows only the extras cost, not including base campaign price
+            const extrasOnlyTotal = campaignExtrasCost;
+
+            // Update extras breakdown display
+            const breakdownDiv = document.getElementById('extrasBreakdown');
+            if (extrasBreakdown.length > 0) {
+                breakdownDiv.innerHTML = extrasBreakdown.map(item =>
+                    `<div class="extra-item">
+                        <span class="extra-item-label">${item.label}</span>
+                        <span class="extra-item-value">£${formatPrice(item.value)}</span>
+                    </div>`
+                ).join('');
+            } else {
+                breakdownDiv.innerHTML = '';
+            }
+
+            document.getElementById('campaignTotal').textContent = `£${formatPrice(extrasOnlyTotal)}`;
+        }
+
+        // Initialize on page load
+        populateCampaignOptions();
+        calculatePrice();
+    </script>
+</body>
+</html>
